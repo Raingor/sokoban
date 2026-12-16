@@ -113,11 +113,13 @@ dialog::backdrop { background: #28372e70; backdrop-filter: blur(3px); }
 .rules ol { padding-left: 22px; font-size: 13px; line-height: 1.9; }.rules li { margin-bottom: 15px; padding-left: 3px; }.rules strong { color: var(--green); }
 .rule-footnote { font-size: 12px; color: var(--muted); line-height: 1.9; border-top: 1px dashed var(--line); padding-top: 16px; }.rules .primary-button { width: 100%; margin-top: 10px; justify-content: center; }
 .dialog-actions { display: flex; justify-content: end; gap: 10px; margin-top: 25px; }
+.level-section + .level-section { border-top: 1px dashed var(--line); margin-top: 22px; padding-top: 18px; }
+.level-section h3 { font-size: 13px; letter-spacing: 1px; color: var(--green); margin: 0 0 10px; }
 .level-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .level-choice { text-align: left; padding: 13px; border: 1px solid #d9d8c6; border-radius: 6px; background: #f0eee0; }
 .level-choice.current { border: 2px solid #587454; padding: 12px; background: #e6ead9; }.level-choice:hover { background: #e4e8d6; }
 .choice-number { font: 24px Georgia, serif; color: #73806a; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }.choice-number i { font: 14px sans-serif; color: #406e48; }
-.level-choice strong { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; }.level-choice small { display: block; color: var(--muted); font-size: 10px; margin-top: 7px; }
+.level-choice strong { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; }.level-choice small { display: block; color: var(--muted); font-size: 10px; line-height: 1.6; margin-top: 7px; }
 .intro { animation: settle .5s ease-out both; }.play-layout { animation: settle .6s .07s ease-out both; }
 @keyframes settle { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 1200px) { .warehouse { padding: 0 50px; }.play-layout { gap: 46px; } }

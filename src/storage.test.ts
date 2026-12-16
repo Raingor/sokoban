@@ -21,14 +21,14 @@ describe('versioned local progress', () => {
   it.each([null, [], 8, 'save', {version: 2}, {version: '1'}, {version: 0}])('rejects invalid root or version %j', value => {
     expect(validateProgress(value)).toEqual(emptyProgress());
   });
-  it.each([-1, 0, 13, 1.5, '2', null, Infinity])('rejects invalid selected id %j', selected => {
+  it.each([-1, 0, 25, 1.5, '2', null, Infinity])('rejects invalid selected id %j', selected => {
     expect(validateProgress({version: 1, selected}).selected).toBe(1);
   });
   it.each([-1, 0, 1.5, '1', null, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1])('ignores invalid best move count %j', best => {
     expect(validateProgress({ version: 1, best: { '1': best } }).best).toEqual({});
   });
   it('ignores foreign keys and keeps only valid fields', () => {
-    expect(validateProgress({version: 1, selected: 2, best: {'1': 3, '2': -1, '13': 10, '__proto__': 8}, current: 'bad'}))
+    expect(validateProgress({version: 1, selected: 2, best: {'1': 3, '2': -1, '25': 10, '__proto__': 8}, current: 'bad'}))
       .toEqual({version: 1, selected: 2, best: {'1': 3}});
   });
   it('ignores malformed best containers', () => {
@@ -42,6 +42,6 @@ describe('versioned local progress', () => {
   });
   it('does not record invalid wins', () => {
     const progress = emptyProgress();
-    for (const [id, count] of [[0,2],[13,2],[1,0],[1,-1],[1,1.5],[1,Infinity]]) expect(recordWin(progress,id,count)).toBe(progress);
+    for (const [id, count] of [[0,2],[25,2],[1,0],[1,-1],[1,1.5],[1,Infinity]]) expect(recordWin(progress,id,count)).toBe(progress);
   });
 });

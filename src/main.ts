@@ -33,7 +33,7 @@ app.innerHTML = `
     </header>
     <section class="intro" aria-labelledby="title">
       <div><p class="eyebrow">A LITTLE WAREHOUSE</p><h1 id="title">小小仓库<span class="title-dot">。</span></h1><p class="intro-copy">把生活放慢，把木箱放好。</p></div>
-      <div class="warehouse-stamp" aria-hidden="true"><span>用 心 归 位</span><strong>12</strong><span>个原创小关卡</span></div>
+      <div class="warehouse-stamp" aria-hidden="true"><span>用 心 归 位</span><strong>${levels.length}</strong><span>个原创小关卡</span></div>
     </section>
     <section id="companions-host" aria-label="仓库陪伴员"></section>
     <section class="play-layout" aria-label="推箱子游戏">
@@ -59,7 +59,7 @@ app.innerHTML = `
         <p id="status" class="status" role="status" aria-live="polite">不急，想好再推。</p>
       </aside>
     </section>
-    <footer><span id="progress-count">已整理 0 / 12 间</span><span>不赶时间 · 随时撤销</span></footer>
+    <footer><span id="progress-count">已整理 0 / ${levels.length} 间</span><span>不赶时间 · 随时撤销</span></footer>
     <p id="storage-note" class="storage-note" role="status" hidden>本地记录暂不可用，本次仍可正常游玩；关闭页面后进度可能不会保留。</p>
   </main>
   <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title"></h2><button id="dialog-close" class="close-button" aria-label="关闭弹窗">×</button></div><div id="dialog-content"></div></dialog>
@@ -74,7 +74,7 @@ function persist() {
 function render() {
   const won = isWon(board, state);
   $('#chapter').textContent = level.chapter;
-  $('#level-counter').textContent = `${String(level.id).padStart(2, '0')} / 12`;
+  $('#level-counter').textContent = `${String(level.id).padStart(2, '0')} / ${levels.length}`;
   $('#dispatch-id').textContent = `NO. ${String(level.id).padStart(2, '0')}`;
   $('#level-name').textContent = level.name;
   $('#level-note').textContent = level.note;
@@ -82,7 +82,7 @@ function render() {
   const best = progress.best[String(level.id)];
   $('#best').textContent = best ? `本关最佳 ${best} 步 · 每次都可以再试试` : '本关尚未完成 · 慢慢来就好';
   $('#placed').textContent = `${state.boxes.filter(box => board.goals.includes(box)).length} / ${board.goals.length} 已归位`;
-  $('#progress-count').textContent = `已整理 ${Object.keys(progress.best).length} / 12 间`;
+  $('#progress-count').textContent = `已整理 ${Object.keys(progress.best).length} / ${levels.length} 间`;
   $<HTMLButtonElement>('#undo').disabled = state.history.length === 0;
   $('#completion').hidden = !won;
   $('#next').hidden = level.id === levels.length;
@@ -130,10 +130,11 @@ function openDialog(title: string, content: string) {
   $('#dialog-title').textContent = title; $('#dialog-content').innerHTML = content; dialog.showModal();
 }
 function showLevels() {
-  openDialog('选一间仓库', `<p class="dialog-lead">12 个原创小关卡，都可以自由尝试。<br>完成记录和最佳步数会留在这台设备上。</p><div class="level-grid">${levels.map(item => {
+  const chapters = [...new Set(levels.map(item => item.chapter))];
+  openDialog('选一间仓库', `<p class="dialog-lead">${levels.length} 个原创小关卡，分为初始仓库与进阶仓库，都可以自由尝试。<br>完成记录和最佳步数会留在这台设备上。</p>${chapters.map(chapter => `<section class="level-section" aria-label="${chapter}"><h3>${chapter}</h3><div class="level-grid">${levels.filter(item => item.chapter === chapter).map(item => {
     const best = progress.best[String(item.id)];
-    return `<button class="level-choice ${item.id === level.id ? 'current' : ''}" data-level="${item.id}" ${item.id === level.id ? 'aria-current="true"' : ''}><span class="choice-number">${String(item.id).padStart(2, '0')} ${best ? '<i aria-label="已完成">✓</i>' : ''}</span><strong>${item.name}</strong><small>${best ? `最佳 ${best} 步` : item.chapter}</small></button>`;
-  }).join('')}</div>`);
+    return `<button class="level-choice ${item.id === level.id ? 'current' : ''}" data-level="${item.id}" ${item.id === level.id ? 'aria-current="true"' : ''}><span class="choice-number">${String(item.id).padStart(2, '0')} ${best ? '<i aria-label="已完成">✓</i>' : ''}</span><strong>${item.name}</strong><small>${best ? `最佳 ${best} 步` : item.note}</small></button>`;
+  }).join('')}</div></section>`).join('')}`);
 }
 $('#help').addEventListener('click', () => openDialog('仓库小守则', `<div class="rules"><p class="dialog-lead">把每只木箱，送到一个圆形目标泊位上。</p><ol><li><strong>走一步，推一格。</strong>用方向键 / WASD，或下方方向按钮移动。只能推身旁的一只箱子，不能穿墙、拉箱子或连续推动两只箱子。</li><li><strong>圆环是泊位，不是障碍。</strong>人物和木箱都可以经过；木箱归位会出现 ✓，全部归位才算完成。</li><li><strong>走进死角？没关系。</strong>点「撤销」或在棋盘上按 Z，可逐步退回任意多步。「重置」会重新开始本关。</li><li><strong>先把焦点交给棋盘。</strong>点击棋盘后方向键才接管移动；弹窗打开时不会误走。每个有效移动计 1 步，推箱另计次数。</li></ol><p class="rule-footnote">只保存已完成关卡、每关最佳步数和所选关卡；不保存中途局面。没有计时，也没有惩罚。刷新后从本关起点继续。</p><button class="primary-button" data-close>明白了，开始整理</button></div>`));
 $('#choose').addEventListener('click', showLevels);

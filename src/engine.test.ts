@@ -71,10 +71,17 @@ describe('movement and box rules', () => {
 });
 
 describe('original level collection', () => {
-  it('contains twelve unique original levels in a one-to-three-box progression', () => {
-    expect(levels.length).toBe(12); expect(new Set(levels.map(l => l.map.join('\n'))).size).toBe(12);
-    expect(levels.map(l => parseLevel(l).startBoxes.length)).toEqual([1,1,1,2,2,2,2,2,3,3,3,3]);
+  it('contains 24 unique levels, with a separate advanced pack that adds planning and boxes', () => {
+    expect(levels.length).toBe(24); expect(new Set(levels.map(l => l.map.join('\n'))).size).toBe(24);
+    expect(levels.map(l => parseLevel(l).startBoxes.length)).toEqual([
+      1,1,1,2,2,2,2,2,3,3,3,3,
+      2,2,2,3,3,3,3,3,4,4,4,4,
+    ]);
+    expect(levels.slice(0, 12).every(level => level.chapter !== '进阶仓库')).toBe(true);
+    expect(levels.slice(12).every(level => level.chapter === '进阶仓库')).toBe(true);
     expect(solutions.slice(4).filter(s => s.length >= 19).length).toBeGreaterThanOrEqual(5);
+    expect(solutions).toHaveLength(levels.length);
+    expect(solutions.slice(12).filter(s => s.length >= 20).length).toBeGreaterThanOrEqual(5);
   });
   for (const [index, level] of levels.entries()) {
     it(`level ${level.id}: balanced boxes/goals, closed boundary and connected floor`, () => {

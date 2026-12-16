@@ -80,7 +80,7 @@ try {
   await execute(page, solutions[0]); await page.locator('#next').click();
   check('next level starts a fresh board with empty undo', (await snapshot(page)).level === 2 && (await snapshot(page)).moves === 0 && await page.locator('#undo').isDisabled());
   await page.reload({ waitUntil: 'networkidle' });
-  check('reload remembers selected level and completed best record', (await snapshot(page)).level === 2 && (await getSave(page)).best['1'] === 1 && (await page.locator('#progress-count').textContent()).includes('1 / 12'));
+  check('reload remembers selected level and completed best record', (await snapshot(page)).level === 2 && (await getSave(page)).best['1'] === 1 && (await page.locator('#progress-count').textContent()).includes('1 / 24'));
   await execute(page, 'UR'); const beforeReset = await snapshot(page);
   await page.locator('#reset').click(); await page.keyboard.press('Escape');
   check('cancel reset preserves current position', JSON.stringify(await snapshot(page)) === JSON.stringify(beforeReset));
@@ -91,19 +91,19 @@ try {
   await page.locator('#reset').click(); await page.locator('[data-confirm-reset]').click();
   await page.locator('#reset').dblclick();
   check('rapid fresh reset is stable and leaves no dialog or stale undo', (await snapshot(page)).moves === 0 && !await page.locator('dialog').isVisible() && await page.locator('#undo').isDisabled());
-  for (let id = 1; id <= 12; id++) {
+  for (let id = 1; id <= 24; id++) {
     await select(page, id); await execute(page, solutions[id - 1]); const result = await snapshot(page);
-    check(`real keyboard legal solution completes original level ${id}`, result.won && result.moves === solutions[id - 1].length && result.pushes > 0 && (await getSave(page)).best[String(id)] === result.moves);
+    check(`real keyboard legal solution completes level ${id}`, result.won && result.moves === solutions[id - 1].length && result.pushes > 0 && (await getSave(page)).best[String(id)] === result.moves);
   }
-  check('final level offers all levels instead of nonexistent next level', !await page.locator('#next').isVisible() && await page.locator('#all-levels').isVisible() && (await page.locator('#progress-count').textContent()).includes('12 / 12'));
+  check('final level offers all levels instead of nonexistent next level', !await page.locator('#next').isVisible() && await page.locator('#all-levels').isVisible() && (await page.locator('#progress-count').textContent()).includes('24 / 24'));
   await page.screenshot({ path: `${out}/victory-final.png`, fullPage: true });
   await page.reload({ waitUntil: 'networkidle' });
-  check('all twelve completed records survive reload while in-progress board resets', Object.keys((await getSave(page)).best).length === 12 && (await snapshot(page)).moves === 0 && !(await snapshot(page)).won);
-  await select(page, 10); await execute(page, solutions[9].slice(0, 8));
+  check('all 24 completed records survive reload while in-progress board resets', Object.keys((await getSave(page)).best).length === 24 && (await snapshot(page)).moves === 0 && !(await snapshot(page)).won);
+  await select(page, 22); await execute(page, solutions[21].slice(0, 8));
   await page.screenshot({ path: `${out}/desktop-1440.png`, fullPage: true });
   check('product has no global cheat state or test solutions', await page.evaluate(() => !('game' in window) && !('__GAME__' in window) && !('solutions' in window)));
   await page.locator('#choose').click();
-  check('level picker exposes 12 accessible levels and completed labels', await page.locator('.level-choice').count() === 12 && await page.locator('.choice-number i').count() === 12);
+  check('level picker exposes both chapters and all 24 completed levels', await page.locator('.level-section').count() === 5 && await page.locator('.level-choice').count() === 24 && await page.locator('.choice-number i').count() === 24);
   await page.screenshot({ path: `${out}/level-picker.png`, fullPage: true }); await page.keyboard.press('Escape');
 
   const mobile = (await setup(fixture(7), { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })).page;
@@ -123,8 +123,8 @@ try {
   check('real touch solution completes multi-box planning level', (await snapshot(mobile)).won && (await snapshot(mobile)).moves === 30 && (await getSave(mobile)).best['7'] === 30);
   await mobile.locator('#next').tap(); await mobile.reload({ waitUntil: 'networkidle' });
   check('mobile next and refresh persist multi-box completion', (await snapshot(mobile)).level === 8 && (await getSave(mobile)).best['7'] === 30);
-  await select(mobile, 12, true);
-  check('touch level selection opens hardest original board', (await snapshot(mobile)).level === 12 && await mobile.locator('.crate').count() === 3);
+  await select(mobile, 24, true);
+  check('touch level selection opens hardest advanced board', (await snapshot(mobile)).level === 24 && await mobile.locator('.crate').count() === 4);
 
   const small = (await setup(fixture(12), { viewport: { width: 360, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })).page;
   await execute(small, 'L', 'touch');
@@ -132,18 +132,18 @@ try {
   check('reduced motion removes entry animation without blocking moves', await small.locator('.play-layout').evaluate(el => getComputedStyle(el).animationName === 'none') && (await snapshot(small)).moves === 1);
   await small.screenshot({ path: `${out}/mobile-360-reduced-motion.png`, fullPage: true });
   await small.locator('#choose').tap();
-  check('360px level picker fits viewport without horizontal overflow', await small.evaluate(() => document.documentElement.scrollWidth === innerWidth) && await small.locator('.level-choice').count() === 12);
+  check('360px level picker fits viewport without horizontal overflow', await small.evaluate(() => document.documentElement.scrollWidth === innerWidth) && await small.locator('.level-choice').count() === 24);
 
   const blocked = (await setup(undefined, {}, 'blocked')).page;
   await execute(blocked, solutions[0]);
   check('blocked storage still allows complete real gameplay with fallback notice', (await snapshot(blocked)).won && await blocked.locator('#storage-note').isVisible());
   await blocked.locator('#next').click();
-  check('blocked storage still retains progress for current session', (await snapshot(blocked)).level === 2 && (await blocked.locator('#progress-count').textContent()).includes('1 / 12'));
+  check('blocked storage still retains progress for current session', (await snapshot(blocked)).level === 2 && (await blocked.locator('#progress-count').textContent()).includes('1 / 24'));
   const corrupt = (await setup(undefined, {}, 'corrupt')).page;
   check('corrupt JSON degrades to playable default', (await snapshot(corrupt)).level === 1 && (await getSave(corrupt)).version === 1);
-  const version = (await setup({ version: 9, selected: 12, best: { '1': 1 } })).page;
+  const version = (await setup({ version: 9, selected: 24, best: { '1': 1 } })).page;
   check('unsupported version resets progress without crashing', (await snapshot(version)).level === 1 && Object.keys((await getSave(version)).best).length === 0);
-  const illegal = (await setup({ version: 1, selected: -1, best: { '1': -3, '2': '4', '13': 2 } })).page;
+  const illegal = (await setup({ version: 1, selected: -1, best: { '1': -3, '2': '4', '25': 2 } })).page;
   check('illegal stored fields are safely ignored', (await snapshot(illegal)).level === 1 && Object.keys((await getSave(illegal)).best).length === 0);
   check('no pageerror, console errors or resource 404/errors', errors.length === 0);
   await writeFile(`${out}/smoke-results.json`, JSON.stringify({ base, passed: checks.length, checks, errors }, null, 2));
