@@ -4,6 +4,7 @@ import { mountCharacters } from './characters';
 import { createGame, isWon, move, parseLevel, undo, type Direction } from './engine';
 import { levels } from './levels';
 import { loadProgress, recordWin, saveProgress, type StorageLike } from './storage';
+import { awardGamePoints, mountPointsPanel } from './points';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const icons = {
@@ -24,6 +25,8 @@ let board = parseLevel(level);
 let state = createGame(board);
 let facing: Direction = 'down';
 let lastOpener: HTMLElement | null = null;
+let runId = crypto.randomUUID();
+mountPointsPanel('推箱子');
 
 app.innerHTML = `
   <main class="warehouse">
@@ -102,6 +105,7 @@ function render() {
   boardElement.innerHTML = `<div class="terrain-layer" aria-hidden="true"><div class="ground-layer">${board.terrain.map((terrain, index) => terrain === 'wall' ? '' : `<div class="cell floor" data-cell="${index}" style="${cellPosition(index)}"></div>`).join('')}</div><div class="wall-layer">${board.terrain.map((terrain, index) => terrain !== 'wall' ? '' : `<div class="cell wall" data-cell="${index}" style="${cellPosition(index)}"></div>`).join('')}</div><div class="goal-layer">${board.goals.map(index => `<div class="goal" data-goal="${index}" style="${cellPosition(index)}"><span class="goal-marker"><i></i></span></div>`).join('')}</div></div><div class="entity-layer" aria-hidden="true">${state.boxes.map(index => `<div class="crate ${board.goals.includes(index) ? 'on-goal' : ''}" data-box="${index}" style="${cellPosition(index)}"><span class="crate-face"></span>${board.goals.includes(index) ? '<span class="crate-check">✓</span>' : ''}</div>`).join('')}<div class="worker facing-${facing}" data-player="${state.player}" style="${cellPosition(state.player)}"><span class="worker-shadow"></span><span class="worker-body"></span><span class="worker-head"><i></i></span><span class="worker-cap"></span></div></div>`;
 }
 function startLevel(id: number) {
+  runId = crypto.randomUUID();
   level = levels.find(item => item.id === id) ?? levels[0];
   board = parseLevel(level); state = createGame(board); facing = 'down';
   progress = { ...progress, selected: level.id }; persist(); render();
@@ -117,7 +121,7 @@ function step(direction: Direction) {
   }
   const pushed = next.pushes > state.pushes;
   state = next;
-  if (isWon(board, state)) { progress = recordWin(progress, level.id, state.moves); persist(); }
+  if (isWon(board, state)) { awardGamePoints('sokoban', runId); progress = recordWin(progress, level.id, state.moves); persist(); }
   render();
   $('#status').textContent = pushed ? `推箱成功，已移动 ${state.moves} 步。` : `已移动 ${state.moves} 步。`;
 }
